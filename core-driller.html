@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Driller · Rocky Mountain Arcade</title>
+<meta name="description" content="Drill through 14 Wyoming formations for copper, gold, uranium and rare earths before your fuel runs dry.">
+<meta name="theme-color" content="#0d0b12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body style="--c:#ffb627">
+<header class="bar"><div class="wrap"><a class="logo" href="./">RM ARCADE</a><span class="sp"></span><a class="home" href="https://rockymountaingeologist.com/">← Rocky Mountain Geologists</a></div></header>
+<main class="wrap">
+<div class="game-head"><h1>Core Driller</h1><div class="stats"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div></div>
+<div class="hud" id="hud"></div>
+<div class="stage" id="stage"><canvas id="screen" tabindex="0" aria-label="Core Driller game screen"></canvas><div class="overlay" id="overlay"></div></div>
+<div class="pad touch-only" aria-hidden="true"><button type="button" tabindex="-1" data-key="ArrowLeft">◀</button><button type="button" tabindex="-1" data-key="ArrowUp">▲</button><button type="button" tabindex="-1" data-key="ArrowDown">▼</button><button type="button" tabindex="-1" data-key="ArrowRight">▶</button></div>
+<div class="tools"><button type="button" id="pause">Pause</button><button type="button" id="mute" aria-pressed="false">Sound on</button><a href="./">All games</a></div>
+<section class="howto"><h2>How to play</h2><p>Use the arrow keys (or WASD) to drill left, right and down. You can back up through holes you've already dug. On a phone, tap next to the drill or use the buttons. Drilling costs fuel, and deeper rock costs more. Helium pockets refill your tank. Gray boulders can't be drilled, and purple gas pockets give you a gas kick that burns fuel.</p><h2>The real science</h2><p>The formation names are real. They run roughly from youngest to oldest the way you'd hit them drilling in central Wyoming, from Quaternary alluvium down through the Mowry Shale and Madison Limestone to Precambrian granite. Wyoming really does produce helium, uranium and rare earths.</p></section>
+</main>
+<script src="js/engine.js"></script>
+<script src="js/core-driller.js"></script>
+</body>
+</html>

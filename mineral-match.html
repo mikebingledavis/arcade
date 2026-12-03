@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mineral Match · Rocky Mountain Arcade</title>
+<meta name="description" content="Flip cards to match pairs of minerals, from talc to garnet, and pick up a fact about each one.">
+<meta name="theme-color" content="#0d0b12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body style="--c:#a66bff">
+<header class="bar"><div class="wrap"><a class="logo" href="./">RM ARCADE</a><span class="sp"></span><a class="home" href="https://rockymountaingeologist.com/">← Rocky Mountain Geologists</a></div></header>
+<main class="wrap">
+<div class="game-head"><h1>Mineral Match</h1><div class="stats"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div></div>
+<div class="hud" id="hud"></div>
+<div class="stage" id="stage"><canvas id="screen" tabindex="0" aria-label="Mineral Match game screen"></canvas><div class="overlay" id="overlay"></div></div>
+<div class="tools"><button type="button" id="pause">Pause</button><button type="button" id="mute" aria-pressed="false">Sound on</button><a href="./">All games</a></div>
+<section class="howto"><h2>How to play</h2><p>Flip two cards at a time. Matching minerals stay face up and show a fact. Clear the tray before the clock runs out to move to the next, bigger round. Faster matches score more. Tap the cards, or use the arrow keys to move and Space to flip.</p><h2>The real science</h2><p>Several of these minerals are big in Wyoming. The state has the world's largest trona deposit (the source of soda ash), leads the U.S. in bentonite, has mined uranium for decades, and made nephrite jade its state gem in 1967.</p></section>
+</main>
+<script src="js/engine.js"></script>
+<script src="js/mineral-match.js"></script>
+</body>
+</html>

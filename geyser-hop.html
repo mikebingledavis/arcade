@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geyser Hop · Rocky Mountain Arcade</title>
+<meta name="description" content="Bounce up Yellowstone&#x27;s sinter terraces and ride erupting geysers into the night sky.">
+<meta name="theme-color" content="#0d0b12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body style="--c:#29e0ff">
+<header class="bar"><div class="wrap"><a class="logo" href="./">RM ARCADE</a><span class="sp"></span><a class="home" href="https://rockymountaingeologist.com/">← Rocky Mountain Geologists</a></div></header>
+<main class="wrap">
+<div class="game-head"><h1>Geyser Hop</h1><div class="stats"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div></div>
+<div class="hud" id="hud"></div>
+<div class="stage" id="stage"><canvas id="screen" tabindex="0" aria-label="Geyser Hop game screen"></canvas><div class="overlay" id="overlay"></div></div>
+<div class="pad touch-only" aria-hidden="true"><button type="button" tabindex="-1" data-key="ArrowLeft">◀</button><button type="button" tabindex="-1" data-key="ArrowRight">▶</button></div>
+<div class="tools"><button type="button" id="pause">Pause</button><button type="button" id="mute" aria-pressed="false">Sound on</button><a href="./">All games</a></div>
+<section class="howto"><h2>How to play</h2><p>You bounce automatically. Steer with the left and right arrow keys (or A and D), or hold the left or right side of the screen. Land on a ledge with a steaming vent to get launched by a geyser. Brown ledges crumble after one bounce and blue ones slide. Run off one side of the screen to come back on the other. Grab agates for 50 bonus points.</p><h2>The real science</h2><p>Geyserite, or siliceous sinter, is silica that precipitates from hot spring water. It builds the pale terraces and cones around Yellowstone's geysers. The orange and blue colors in hot springs come from heat-loving microbes.</p></section>
+</main>
+<script src="js/engine.js"></script>
+<script src="js/geyser-hop.js"></script>
+</body>
+</html>

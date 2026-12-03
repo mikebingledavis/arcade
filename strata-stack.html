@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strata Stack · Rocky Mountain Arcade</title>
+<meta name="description" content="Lay down the Bighorn Basin&#x27;s rock column bed by bed, from Precambrian granite to Quaternary gravel.">
+<meta name="theme-color" content="#0d0b12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css">
+</head>
+<body style="--c:#d0784e">
+<header class="bar"><div class="wrap"><a class="logo" href="./">RM ARCADE</a><span class="sp"></span><a class="home" href="https://rockymountaingeologist.com/">← Rocky Mountain Geologists</a></div></header>
+<main class="wrap">
+<div class="game-head"><h1>Strata Stack</h1><div class="stats"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div></div>
+<div class="hud" id="hud"></div>
+<div class="stage" id="stage"><canvas id="screen" tabindex="0" aria-label="Strata Stack game screen"></canvas><div class="overlay" id="overlay"></div></div>
+<div class="pad touch-only" aria-hidden="true"><button type="button" tabindex="-1" data-key=" ">DROP</button></div>
+<div class="tools"><button type="button" id="pause">Pause</button><button type="button" id="mute" aria-pressed="false">Sound on</button><a href="./">All games</a></div>
+<section class="howto"><h2>How to play</h2><p>Each new bed slides back and forth. Press Space, Enter or ↓, or tap the screen, to drop it onto the stack. Whatever hangs over the edge erodes away, so the column gets narrower. Drop three beds perfectly in a row and the next one grows wider again.</p><h2>The real science</h2><p>By the law of superposition, younger beds are laid down on top of older ones. The 25 units here follow the classic Bighorn Basin section, from the Flathead Sandstone, Madison Limestone and Chugwater red beds up through the Cretaceous shales to the Willwood Formation's early mammal fossils.</p></section>
+</main>
+<script src="js/engine.js"></script>
+<script src="js/strata-stack.js"></script>
+</body>
+</html>
