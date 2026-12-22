@@ -5,7 +5,7 @@
   "use strict";
   var A = Arcade, R = A.rand, CL = A.clamp, HS = A.hash;
   var W = 960, H = 540, SW = 680, SH = 372, GRY = 376, GRH = 80, MLY = 460, MLH = 42, TKY = 506, PX = 690;
-  var PXX = 0.46, D2R = Math.PI / 180, LAG = 150;
+  var PXX = 0.46, D2R = Math.PI / 180, LAG = 150, KICK = 3.2;
   var PIX = '"Press Start 2P", monospace', MONO = '"IBM Plex Mono", Consolas, monospace';
 
   var WELLS = [
@@ -108,6 +108,9 @@
     s.camY = s.y; s.tick = 0; s.sparks = []; s.gas = 30; s.gr = grAt(0, s.y); s.z = -1; s.sw = false;
     s.msg = null; s.log = []; s.flavorT = 9; s.outT = 0; s.asked = false; s.lastZ = -1; s.mode = "ROTATING";
     s.phase = "brief"; s.pt = 0; s.stages = null;
+    s.run = 0; s.runBonus = 0; s.bonus = 0; s.kick = null; s.kicks = []; s.kickOk = 0;
+    var nk = Math.min(3, 1 + Math.floor(s.n / 2));
+    for (var k = 0; k < nk; k++) s.kicks.push(2200 + (w.len - 2900) * (k + R(0.15, 0.85)) / nk);
     G.hud = "Well " + (s.n + 1) + " · " + w.name + " · " + w.basin;
   }
   function init(g) {
@@ -161,8 +164,30 @@
     s.x += dx;
     s.y += dx * Math.cos(s.inc * D2R) / Math.sin(s.inc * D2R);
 
+    // Gas kick: shut the well in before the bubble reaches the surface.
+    if (!s.kick && s.kicks.length && s.x >= s.kicks[0]) {
+      s.kicks.shift(); s.kick = { t: KICK };
+      say("GAS KICK! The pits are gaining. Shut the well in!", "#ff3d81");
+    }
+    if (s.kick) {
+      var was = s.kick.t; s.kick.t -= dt; s.gas = Math.min(320, s.gas + 420 * dt);
+      if (Math.floor(was * 5) !== Math.floor(s.kick.t * 5)) g.beep(Math.floor(was * 5) % 2 ? 880 : 620, 0.12, "square", 0.05);
+      if (g.pressed(" ", "Enter") || g.taps.some(function (t) { return Math.abs(t.x - SW / 2) < 150 && Math.abs(t.y - 318) < 32; })) {
+        var fast = s.kick.t > KICK - 1.2, got = fast ? 400 : 250;
+        s.kick = null; s.bonus += got; g.score += got; s.kickOk++;
+        g.pop("WELL SHUT IN +" + got + " BBL", SW / 2, 290, "#6bff8f", 13); g.flash("#6bff8f", 0.25); g.ring(SW * 0.6, bsy, "#6bff8f", 90);
+        say(fast ? "Shut in fast. Textbook well control." : "Kick circulated out. Drill ahead.", "#6bff8f");
+        g.beep(523, 0.2, "square", 0.05, 1047); g.badge("kick");
+      } else if (s.kick.t <= 0) {
+        s.kick = null; g.shake = 18; g.flash("#ff7a2f", 0.7); g.freeze = 0.1;
+        var lost = Math.min(g.score, 300); g.score -= lost; s.bonus -= lost;
+        s.inc += (Math.random() < 0.5 ? -1 : 1) * 3;
+        g.burst(SW * 0.6, bsy, { c: ["#ff5d2e", "#ffb627", "#fff4c2"], n: 60, spd: 420, life: 0.9 });
+        say("Too slow! The kick knocked your angle off and cost " + lost + " barrels.", "#ff3d81"); g.beep(60, 0.7, "sawtooth", 0.1, 25);
+      }
+    }
     while (s.fi < w.fx.length && s.x >= w.fx[s.fi]) {
-      s.fi++; s.faultsHit++; g.shake = 7;
+      s.fi++; s.faultsHit++; g.shake = 9; g.flash("#fff", 0.2);
       g.beep(90, 0.4, "sawtooth", 0.08, 40);
       say("FAULT! The gamma just jumped. Are you high or low now? Read the log.", "#ff3d81");
     }
@@ -175,6 +200,7 @@
       if (q.z === 0 || s.x > 2000) {
         s.landed = true; s.landX = s.x;
         if (q.z === 0) {
+          g.burst(SW * 0.6, bsy, { c: ["#6bff8f", "#fff"], n: 34 }); g.ring(SW * 0.6, bsy, "#6bff8f", 100); g.badge("land");
           say("LANDED in the " + w.short + "! The lateral starts now. Stay in zone.", "#6bff8f");
           [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { g.beep(f, 0.12, "square", 0.05); }, i * 90); });
         } else say("Missed the landing. The lateral clock is running. Find the zone!", "#ffb627");
@@ -183,6 +209,16 @@
       s.tot += dx;
       if (q.z === 0) s.inZ += dx;
       if (s.sw) s.sweet += dx;
+      if (q.z === 0) {
+        s.run += dx;
+        if (s.run >= (s.runBonus + 1) * 1000) {
+          s.runBonus++; var rb = 100 * s.runBonus; s.bonus += rb; g.score += rb;
+          g.pop((s.runBonus * 1000).toLocaleString() + " FT STREAK +" + rb, SW * 0.5, bsy - 46, "#ffd34d", 11);
+          g.burst(SW * 0.6, bsy, { c: ["#ffd34d", "#6bff8f"], n: 22 }); g.beep(700 + s.runBonus * 90, 0.15, "triangle", 0.05, 1400);
+          if (s.runBonus === 3) g.badge("streak");
+        }
+      } else { s.run = 0; s.runBonus = 0; }
+      g.heat(q.z === 0 ? 0.4 + Math.min(0.5, s.run / 5000) : 0.2);
       if (q.z !== s.lastZ) {
         if (q.z === 0) { g.beep(880, 0.08, "triangle", 0.05); setTimeout(function () { g.beep(1320, 0.1, "triangle", 0.05); }, 80); if (s.outT > 1.2) say("Back in zone. Nice steering.", "#6bff8f"); }
         else { g.beep(300, 0.18, "triangle", 0.06, 200); }
@@ -258,7 +294,10 @@
       if (st.t >= 0) st.t += dt;
       else if (skip || s.pt > 0.9 + i * 0.28) {
         st.t = 0; s.fired++; s.wellBbl += st.bbl; g.score += st.bbl;
-        if (st.inF > 0.5) { g.beep(140 + st.inF * 300, 0.25, "sawtooth", 0.05, 900); g.shake = Math.max(g.shake, 2 + st.inF * 3); }
+        if (st.inF > 0.5) {
+          var mid = s.samples[Math.min(s.samples.length - 1, Math.floor((st.x0 + st.x1) / 20))];
+          g.burst(30 + mid.x / s.x * (W - 60), 80 + (mid.y - s.fy0) / (s.fy1 - s.fy0) * 300, { c: ["#ffb627", "#ff7a2f", "#fff4c2"], n: 14, spd: 260 });
+          g.beep(140 + st.inF * 300, 0.25, "sawtooth", 0.05, 900); g.shake = Math.max(g.shake, 2 + st.inF * 3); }
         else g.beep(120, 0.2, "triangle", 0.04, 70);
       }
     }
@@ -267,6 +306,10 @@
       if (s.pt - s.doneT > 1.4 || (skip && s.pt - s.doneT > 0.2)) {
         s.phase = "report"; s.pt = 0; s.doneT = undefined;
         g.hud = s.pass ? "Well " + (s.n + 1) + " complete. On to the next pad." : "Well " + (s.n + 1) + " came in under target.";
+        if (s.pass) {
+          g.badge("well"); if (s.pct >= 95) g.badge("ace"); if (s.n >= 2) g.badge("pad");
+          for (var b = 0; b < 4; b++) g.burst(160 + b * 215, 130, { c: ["#6bff8f", "#ffb627", "#29e0ff"], n: 26, spd: 300, life: 1.2 });
+        }
         if (s.pass) [659, 784, 988, 1319].forEach(function (f, k) { setTimeout(function () { g.beep(f, 0.14, "square", 0.05); }, k * 110); });
         else g.beep(220, 0.6, "sawtooth", 0.05, 110);
       }
@@ -667,9 +710,22 @@
   }
 
   function grade(p) { return p >= 95 ? "A+" : p >= 90 ? "A" : p >= 80 ? "B" : p >= 70 ? "C" : p >= 60 ? "D" : "F"; }
+  // A pumpjack nodding away, with a gas flare behind it.
+  function pumpjack(c, x, y, k, t) {
+    var a = Math.sin(t * 1.8) * 0.22, i;
+    c.save(); c.translate(x, y); c.scale(k, k);
+    for (i = 0; i < 12; i++) { var f = (t * 1.6 + i / 12) % 1; c.globalAlpha = 1 - f; c.fillStyle = f < 0.35 ? "#fff4c2" : f < 0.65 ? "#ffb627" : "#ff5d2e"; c.beginPath(); c.arc(-64 + Math.sin(t * 9 + i) * 5 * f, -84 - f * 46, 7 * (1 - f) + 2, 0, 6.3); c.fill(); }
+    c.globalAlpha = 1; c.strokeStyle = "#6e6678"; c.lineWidth = 4; c.beginPath(); c.moveTo(-64, 0); c.lineTo(-64, -80); c.stroke();
+    c.strokeStyle = "#c8453a"; c.lineCap = "round"; c.lineWidth = 6; c.beginPath(); c.moveTo(-22, 0); c.lineTo(0, -62); c.lineTo(22, 0); c.moveTo(-13, -26); c.lineTo(13, -26); c.stroke();
+    c.save(); c.translate(0, -62); c.rotate(a); c.fillStyle = "#c8453a"; c.fillRect(-46, -5, 92, 9);
+    c.beginPath(); c.moveTo(42, -20); c.quadraticCurveTo(66, 0, 50, 24); c.lineTo(40, 18); c.lineTo(42, -20); c.fill(); c.fillStyle = "#3a2c36"; c.fillRect(-58, -11, 20, 22); c.restore();
+    c.strokeStyle = "#d9cbb7"; c.lineWidth = 2; c.beginPath(); c.moveTo(55, -52 + a * 50); c.lineTo(55, 0); c.stroke(); c.fillStyle = "#4b4258"; c.fillRect(47, -14, 16, 14); c.fillRect(-90, 0, 170, 6);
+    c.restore();
+  }
   function drawReport(c) {
     var w = s.w, bx = 220, by = 96, bw = 520, bh = 360;
     c.fillStyle = "rgba(7,6,12,.82)"; c.fillRect(0, 0, W, H);
+    if (s.pass) { pumpjack(c, 112, 470, 1, G.t); pumpjack(c, 862, 470, 1, G.t + 1.3); }
     c.fillStyle = "#17141f"; c.fillRect(bx, by, bw, bh);
     c.strokeStyle = s.pass ? "#6bff8f" : "#ff3d81"; c.lineWidth = 3; c.strokeRect(bx, by, bw, bh);
     txt(c, "WELL #" + (s.n + 1) + " · " + w.short.toUpperCase(), bx + 24, by + 36, "13px " + PIX, "#ffb627");
@@ -681,6 +737,7 @@
       ["Footage slid", Math.round(s.slide).toLocaleString() + " ft"],
       ["Faults crossed", String(s.faultsHit)],
       ["First-year oil", s.wellBbl.toLocaleString() + " bbl"],
+      ["Streaks and kicks", (s.bonus < 0 ? "−" : "+") + Math.abs(s.bonus).toLocaleString() + " bbl"],
       ["Career total", G.score.toLocaleString() + " bbl"]
     ];
     for (var i = 0; i < rows.length; i++) {
@@ -688,20 +745,42 @@
       txt(c, rows[i][1], bx + 200, by + 74 + i * 26, "14px " + MONO, i === 1 ? (s.pass ? "#6bff8f" : "#ff3d81") : "#f3ecdf");
     }
     wrap(c, s.pass ? "Company man: \"Good steering, geo. They want you on the next pad.\"" :
-      "Company man: \"Too much of that lateral is in shale. The office is going to call.\"", bx + 24, by + 278, bw - 48, 19, "14px " + MONO, s.pass ? "#6bff8f" : "#ff3d81");
-    if (s.pt > 0.6) txt(c, s.pass ? "SPACE / TAP · NEXT WELL ▶" : "SPACE / TAP · CONTINUE", bx + bw / 2, by + bh - 20, "11px " + PIX, "#f3ecdf", "center");
+      "Company man: \"Too much of that lateral is in shale. The office is going to call.\"", bx + 24, by + 296, bw - 48, 19, "14px " + MONO, s.pass ? "#6bff8f" : "#ff3d81");
+    if (s.pt > 0.6) txt(c, s.pass ? "SPACE / TAP · NEXT WELL ▶" : "SPACE / TAP · CONTINUE", bx + bw / 2, by + bh - 16, "11px " + PIX, "#f3ecdf", "center");
   }
 
   function draw(g, c) {
     if (s.phase === "brief") return drawBrief(c);
     if (s.phase === "frac") return drawFrac(c);
     if (s.phase === "report") { drawFrac(c); return drawReport(c); }
+    c.fillStyle = "#07060c"; c.fillRect(0, 0, W, H);
     drawSection(c); drawLogs(c); drawPanel(c);
+    if (s.kick) {
+      var on = Math.floor(s.kick.t * 6) % 2;
+      c.fillStyle = "rgba(255,61,129," + (on ? 0.2 : 0.08) + ")"; c.fillRect(0, 0, SW, SH);
+      c.strokeStyle = "#ff3d81"; c.lineWidth = 6; c.strokeRect(3, 3, SW - 6, SH - 6);
+      c.fillStyle = on ? "#ff3d81" : "#a81c4e"; c.fillRect(SW / 2 - 150, 286, 300, 64);
+      c.strokeStyle = "#fff"; c.lineWidth = 3; c.strokeRect(SW / 2 - 150, 286, 300, 64);
+      txt(c, "SHUT IN THE WELL", SW / 2, 314, "14px " + PIX, "#fff", "center");
+      txt(c, "SPACE OR TAP HERE", SW / 2, 334, "9px " + PIX, "#ffd6e3", "center");
+      c.fillStyle = "#fff"; c.fillRect(SW / 2 - 150, 354, 300 * Math.max(0, s.kick.t / KICK), 6);
+    } else if (s.landed && s.run > 200) {
+      txt(c, "STREAK " + Math.floor(s.run).toLocaleString() + " FT", 8, SH - 8, "9px " + PIX, "#ffd34d");
+    }
   }
 
   A.run({
     id: "pay-zone", title: "Pay Zone", w: W, h: H, reserve: 250,
-    how: "You're the wellsite geologist on a horizontal oil well. Steer the drill bit up and down to keep it inside a thin reservoir you can only see behind you. Low gamma means you're in the pay zone. Watch out for faults.",
+    how: "You're the wellsite geologist on a horizontal oil well. Steer the drill bit up and down to keep it inside a thin reservoir you can only see behind you. Low gamma means you're in the pay zone. Watch out for faults, and hit Space to shut in the well when it kicks.",
+    music: { bpm: 100, root: 40, scale: [0, 3, 5, 6, 7, 10], chords: [0, 0, 2, 0], bass: "0..0..5.0..0.32.", lead: "4...3.2.0.......5.4.2.0........." , wave: "triangle" },
+    badges: [
+      { id: "land", n: "Stuck the landing", d: "Land a curve in the reservoir." },
+      { id: "well", n: "Producer", d: "Complete a well above the operator's target." },
+      { id: "streak", n: "In the groove", d: "Stay in zone for 3,000 feet straight." },
+      { id: "kick", n: "Well control", d: "Shut in a gas kick in time." },
+      { id: "ace", n: "A+ geosteerer", d: "Keep 95% of a lateral in zone." },
+      { id: "pad", n: "Pad drilling", d: "Complete three wells in one career." }
+    ],
     init: init, update: update, draw: draw
   });
 })();
