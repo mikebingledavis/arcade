@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#0d0b12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="arcade.css">
+<!-- Change every ?v= together whenever js or css changes, so browsers never mix old and new files. -->
+<link rel="stylesheet" href="arcade.css?v=20261222b">
 </head>
 <body style="--c:#ff3d81">
 <header class="bar"><div class="wrap"><a class="logo" href="./">RM ARCADE</a><span class="sp"></span><a class="home" href="https://rockymountaingeologist.com/">← Rocky Mountain Geologists</a></div></header>
@@ -20,7 +21,7 @@
 <div class="tools"><button type="button" id="pause">Pause</button><button type="button" id="mute" aria-pressed="false">Sound on</button><a href="./">All games</a></div>
 <section class="howto"><h2>How to play</h2><p>Packets come down three lanes toward the firewall. Red ones are attacks: tap them, or press ← ↓ → (or A S D, or 1 2 3) to zap the lowest packet in that lane. Green ones are normal traffic and should get through. Zapping good traffic or letting an attack in costs one of your three shields. Later on, some attacks flicker green to fool you. Every ten attacks you stop charges the EMP: press Space, or tap the servers, to wipe out every attack on screen. Let a gold HOTFIX through to get a shield back. Each wave ends with a boss that fills all three lanes. Fire at the lane where its port says OPEN. Shots at a shut port push it closer.</p><h2>The real science</h2><p>Industrial control systems (ICS) and SCADA networks run pipelines, gas plants and the electric grid. Many of them use older protocols like Modbus that have no built-in authentication, which is why segmenting them behind firewalls matters. The Wyoming Cyber Hub lists ICS/OT security meetups and training.</p></section>
 </main>
-<script src="js/engine.js"></script>
-<script src="js/firewall.js"></script>
+<script src="js/engine.js?v=20261222b"></script>
+<script src="js/firewall.js?v=20261222b"></script>
 </body>
 </html>
