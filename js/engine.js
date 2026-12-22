@@ -362,6 +362,7 @@
       if (!b) return;
       if (b.dataset.act === "start") start();
       if (b.dataset.act === "resume") pause(false);
+      if (b.dataset.act === "reload") location.reload();
     });
     if (pauseBtn) pauseBtn.addEventListener("click", function () {
       pause(g.state === "play");
@@ -428,7 +429,22 @@
     var last = performance.now(), shownScore = -1, shownHud = null;
     bestEl.textContent = g.best;
     cfg.init(g);
+    // One bad frame must never freeze the screen: keep the loop alive, and if a game
+    // keeps failing, say so and offer a reload instead of leaving a stuck picture.
+    var fails = 0;
     function frame(now) {
+      requestAnimationFrame(frame);
+      try { tickFrame(now); fails = 0; }
+      catch (e) {
+        g.just = {}; g.taps = [];
+        if (++fails === 1 && window.console) console.error(e);
+        if (fails === 20 && g.state === "play") {
+          g.state = "broken"; syncMusic();
+          show('<h2>Game hiccup</h2><p>Something went wrong. Reload to get a fresh copy of the game. Your high scores are safe.</p><button type="button" class="play" data-act="reload">Reload</button>');
+        }
+      }
+    }
+    function tickFrame(now) {
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (g.freeze > 0) g.freeze -= dt;
@@ -448,7 +464,6 @@
       drawFx();
       if (g.score !== shownScore) { scoreEl.textContent = g.score; shownScore = g.score; }
       if (hudEl && g.hud !== shownHud) { hudEl.textContent = g.hud; shownHud = g.hud; }
-      requestAnimationFrame(frame);
     }
     titleScreen();
     requestAnimationFrame(frame);
